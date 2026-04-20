@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <base target="_self">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salgados de Mandioca | Pedidos Online</title>
+    <meta name="description" content="Salgados artesanais com massa de mandioca. Opções com carne e frango. Faça seu pedido online!">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#D97706",
+                        secondary: "#92400E",
+                        accent: "#065F46"
+                    },
+                    fontFamily: {
+                        'sans': ['Inter', 'system-ui', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .pix-qr { filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.1)); }
+        .order-card { transition: all 0.3s ease; }
+        .order-card:hover { transform: translateY(-4px); }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-b from-amber-50 to-white text-gray-800">
+    <!-- Header/Navigation -->
+    <header class="bg-white shadow-md sticky top-0 z-50">
+        <nav class="container mx-auto px-4 py-4">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="flex items-center space-x-2 mb-4 md:mb-0">
+                    <div class="w-10 h-10 bg-primary rounded-full flex items-center justify-center">
+                        <i class="fas fa-utensils text-white text-xl"></i>
+                    </div>
+                    <h1 class="text-2xl font-bold text-secondary">Salgados de Mandioca</h1>
+                </div>
+                <ul id="nav-list" class="flex flex-wrap gap-6"></ul>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container mx-auto px-4 py-8">
+        <!-- Hero Section -->
+        <section class="text-center mb-12">
+            <h2 class="text-4xl md:text-5xl font-bold text-secondary mb-4">Salgados Artesanais com Massa de Mandioca</h2>
+            <p class="text-xl text-gray-600 mb-6">Feitos com carinho aqui no bairro! Cada salgado por apenas <span class="font-bold text-primary text-2xl">R$ 3,00</span></p>
+            <button id="order-now-btn" class="bg-primary hover:bg-secondary text-white font-bold py-3 px-8 rounded-full text-lg transition duration-300 transform hover:scale-105">
+                <i class="fas fa-shopping-cart mr-2"></i>FAZER PEDIDO AGORA
+            </button>
+        </section>
+
+        <!-- Products Section -->
+        <section class="mb-16">
+            <h2 class="text-3xl font-bold text-center text-secondary mb-10">Nossas Opções</h2>
+            <div id="products-grid" class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto"></div>
+        </section>
+
+        <!-- Order Form Section (Initially Hidden) -->
+        <section id="order-section" class="hidden max-w-4xl mx-auto bg-white rounded-2xl shadow-xl p-6 md:p-8 mb-16">
+            <h2 class="text-3xl font-bold text-secondary mb-6 text-center">Faça Seu Pedido</h2>
+            
+            <!-- Customer Info -->
+            <div class="mb-8">
+                <h3 class="text-xl font-semibold text-gray-700 mb-4">Informações para Entrega</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-gray-600 mb-2">Nome Completo *</label>
+                        <input type="text" id="customer-name" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="Seu nome">
+                    </div>
+                    <div>
+                        <label class="block text-gray-600 mb-2">Telefone (WhatsApp) *</label>
+                        <input type="tel" id="customer-phone" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="(67) 99999-9999" value="67 984060677">
+                    </div>
+                    <div>
+                        <label class="block text-gray-600 mb-2">Número da Casa *</label>
+                        <input type="text" id="house-number" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="Ex: 123">
+                    </div>
+                    <div>
+                        <label class="block text-gray-600 mb-2">Data e Hora da Entrega *</label>
+                        <input type="datetime-local" id="delivery-time" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Order Items -->
+            <div class="mb-8">
+                <h3 class="text-xl font-semibold text-gray-700 mb-4">Selecione os Salgados</h3>
+                <div id="order-items-container" class="space-y-4"></div>
+                <div class="mt-6 p-4 bg-amber-50 rounded-lg">
+                    <div class="flex justify-between items-center">
+                        <span class="text-lg font-semibold">Total:</span>
+                        <span id="order-total" class="text-2xl font-bold text-primary">R$ 0,00</span>
+                    </div>
+                    <p class="text-sm text-gray-600 mt-2">Cada salgado: R$ 3,00</p>
+                </div>
+            </div>
+
+            <!-- Payment Method -->
+            <div class="mb-8">
+                <h3 class="text-xl font-semibold text-gray-700 mb-4">Forma de Pagamento</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="flex items-center space-x-3 p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-primary transition">
+                            <input type="radio" name="payment" value="dinheiro" class="h-5 w-5 text-primary" checked>
+                            <div>
+                                <span class="font-medium">Dinheiro</span>
+                                <p class="text-sm text-gray-500">Pagamento na entrega</p>
+                            </div>
+                        </label>
+                    </div>
+                    <div>
+                        <label class="flex items-center space-x-3 p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-primary transition">
+                            <input type="radio" name="payment" value="pix" class="h-5 w-5 text-primary">
+                            <div>
+                                <span class="font-medium">PIX</span>
+                                <p class="text-sm text-gray-500">Pagamento antecipado</p>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- PIX Details (Hidden by Default) -->
+                <div id="pix-details" class="hidden mt-6 p-6 bg-green-50 rounded-lg border border-green-200">
+                    <h4 class="font-bold text-green-800 mb-3">Instruções para Pagamento PIX</h4>
+                    <div class="flex flex-col md:flex-row items-center gap-6">
+                        <div class="bg-white p-4 rounded-lg pix-qr">
+                            <div class="w-48 h-48 bg-gray-200 flex items-center justify-center rounded">
+                                <div class="text-center">
+                                    <i class="fas fa-qrcode text-4xl text-gray-400 mb-2"></i>
+                                    <p class="text-sm text-gray-500">QR Code PIX</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex-1">
+                            <p class="mb-3"><strong>Chave PIX:</strong> 08216807147</p>
+                            <p class="mb-3"><strong>Valor a pagar:</strong> <span id="pix-amount" class="font-bold text-green-700">R$ 0,00</span></p>
+                            <p class="text-sm text-gray-600 mb-4">Envie o comprovante para o WhatsApp após o pagamento.</p>
+                            <div class="bg-white p-3 rounded border">
+                                <p class="text-sm font-medium">⚠️ <strong>Importante:</strong> Envie o valor exato de <span id="pix-exact" class="text-green-700">R$ 3,00</span> por salgado.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Submit Order -->
+            <div class="text-center">
+                <button id="submit-order-btn" class="bg-accent hover:bg-green-800 text-white font-bold py-4 px-10 rounded-full text-lg transition duration-300 w-full md:w-auto">
+                    <i class="fas fa-paper-plane mr-2"></i>CONFIRMAR PEDIDO
+                </button>
+                <p class="text-sm text-gray-500 mt-4">Caso demorarmos em entrar em contato após o pedido, nos chame no WhatsApp: (67) 98406-0677</p>
+            </div>
+        </section>
+
+        <!-- Admin Panel (Hidden from Regular Users) -->
+        <section id="admin-panel" class="hidden max-w-6xl mx-auto bg-gray-900 text-white rounded-2xl shadow-2xl p-6 mb-16">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold">📊 Painel de Pedidos</h2>
+                <button id="toggle-admin" class="bg-gray-700 hover:bg-gray-600 px-4 py-2 rounded-lg">
+                    <i class="fas fa-eye-slash mr-2"></i>Ocultar
+                </button>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                <div class="bg-gray-800 p-4 rounded-lg">
+                    <h3 class="text-lg font-semibold mb-2">Pedidos Hoje</h3>
+                    <p id="orders-today" class="text-3xl font-bold text-primary">0</p>
+                </div>
+                <div class="bg-gray-800 p-4 rounded-lg">
+                    <h3 class="text-lg font-semibold mb-2">Total em Vendas</h3>
+                    <p id="total-sales" class="text-3xl font-bold text-green-400">R$ 0,00</p>
+                </div>
+                <div class="bg-gray-800 p-4 rounded-lg">
+                    <h3 class="text-lg font-semibold mb-2">Próximas Entregas</h3>
+                    <p id="next-deliveries" class="text-3xl font-bold text-amber-400">0</p>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead class="bg-gray-800">
+                        <tr>
+                            <th class="p-3">Cliente</th>
+                            <th class="p-3">Itens</th>
+                            <th class="p-3">Total</th>
+                            <th class="p-3">Entrega</th>
+                            <th class="p-3">Status</th>
+                            <th class="p-3">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="orders-table-body"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section class="text-center mb-16">
+            <h2 class="text-3xl font-bold text-secondary mb-6">Entre em Contato</h2>
+            <div class="max-w-md mx-auto bg-white rounded-xl shadow-lg p-8">
+                <div class="flex items-center justify-center space-x-4 mb-6">
+                    <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center">
+                        <i class="fab fa-whatsapp text-green-600 text-3xl"></i>
+                    </div>
+                    <div class="text-left">
+                        <h3 class="text-xl font-bold">WhatsApp</h3>
+                        <p class="text-gray-600">Faça seu pedido direto</p>
+                    </div>
+                </div>
+                <a href="https://wa.me/5567984060677" target="_blank" class="inline-block bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-8 rounded-full text-lg transition duration-300">
+                    <i class="fab fa-whatsapp mr-2"></i>(67) 98406-0677
+                </a>
+                <p class="text-gray-500 mt-4">Atendimento rápido para pedidos e dúvidas!</p>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-secondary text-white py-8">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-6 md:mb-0">
+                    <h3 class="text-2xl font-bold mb-2">Salgados de Mandioca</h3>
+                    <p class="text-amber-100">Artesanal e com sabor caseiro</p>
+                </div>
+                <ul id="footer-links" class="flex flex-wrap gap-6"></ul>
+            </div>
+            <div class="border-t border-amber-700 mt-8 pt-6 text-center text-amber-100">
+                <p>© 2024 Salgados de Mandioca. Todos os direitos reservados.</p>
+                <p class="mt-2">Feito com ❤️ aqui no bairro</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Success Modal -->
+    <div id="success-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50">
+        <div class="bg-white rounded-2xl p-8 max-w-md mx-4">
+            <div class="text-center">
+                <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <i class="fas fa-check text-green-600 text-3xl"></i>
+                </div>
+                <h3 class="text-2xl font-bold text-gray-800 mb-4">Pedido Confirmado!</h3>
+                <p class="text-gray-600 mb-6">Seu pedido foi recebido com sucesso. Em breve entraremos em contato para confirmar.</p>
+                <button id="close-modal" class="bg-primary hover:bg-secondary text-white font-bold py-3 px-8 rounded-full">
+                    Fechar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== DATA LAYER ====================
+        const navigationItems = [
+            { "label": "Início", "href": "#home", "icon": "fas fa-home" },
+            { "label": "Cardápio", "href": "#menu", "icon": "fas fa-utensils" },
+            { "label": "Pedidos", "href": "#order", "icon": "fas fa-shopping-cart" },
+            { "label": "Contato", "href": "#contact", "icon": "fas fa-phone-alt" }
+        ];
+
+        const products = [
+            { 
+                "id": 1, 
+                "name": "Salgado de Carne", 
+                "description": "Massa de mandioca crocante com recheio de carne temperada", 
+                "type": "carne", 
+                "price": 3.00,
+                "image": "https://picsum.photos/400/300?random=101",
+                "alt": "Salgado de carne com massa de mandioca"
+            },
+            { 
+                "id": 2, 
+                "name": "Salgado de Frango", 
+                "description": "Massa de mandioca artesanal com recheio de frango desfiado", 
+                "type": "frango", 
+                "price": 3.00,
+                "image": "https://picsum.photos/400/300?random=102",
+                "alt": "Salgado de frango com massa de mandioca"
+            },
+            { 
+                "id": 3, 
+                "name": "Combo Misto", 
+                "description": "2 de carne + 2 de frango (4 unidades)", 
+                "type": "combo", 
+                "price": 12.00,
+                "image": "https://picsum.photos/400/300?random=103",
+                "alt": "Combo de salgados mistos"
+            },
+            { 
+                "id": 4, 
+                "name": "Salgado de Queijo", 
+                "description": "Opção vegetariana com queijo derretido", 
+                "type": "queijo", 
+                "price": 3.00,
+                "image": "https://picsum.photos/400/300?random=104",
+                "alt": "Salgado de queijo com massa de mandioca"
+            }
+        ];
+
+        const footerLinks = [
+            { "label": "Cardápio", "href": "#menu" },
+            { "label": "Como Pedir", "href": "#howto" },
+            { "label": "Entregas", "href": "#delivery" },
+            { "label": "WhatsApp", "href": "https://wa.me/5567984060677" }
+        ];
+
+        // Sample orders for admin panel
+        const sampleOrders = [
+            {
+                "id": 1001,
+                "customer": "Maria Silva",
+                "phone": "(67) 99999-8888",
+                "items": "2 Carne, 3 Frango",
+                "total": 15.00,
+                "delivery": "Hoje, 18:30",
+                "status": "pendente",
+                "payment": "pix"
+            },
+            {
+                "id": 1002,
+                "customer": "João Santos",
+                "phone": "(67) 98888-7777",
+                "items": "1 Combo Misto",
+                "total": 12.00,
+                "delivery": "Amanhã, 14:00",
+                "status": "confirmado",
+                "payment": "dinheiro"
+            }
+        ];
+
+        // ==================== RENDER FUNCTIONS ====================
+        function renderNavItems(items) {
+            return items.map(item => 
+                `<li><a href="${item.href}" class="flex items-center space-x-2 text-gray-600 hover:text-primary font-medium transition">
+                    <i class="${item.icon}"></i>
+                    <span>${item.label}</span>
+                </a></li>`
+            ).join("");
+        }
+
+        function renderProducts(items) {
+            return items.map(product => 
+                `<div class="order-card bg-white rounded-xl shadow-lg overflow-hidden">
+                    <img src="${product.image}" alt="${product.alt}" class="w-full h-48 object-cover" loading="lazy">
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-3">
+                            <h3 class="text-xl font-bold text-gray-800">${product.name}</h3>
+                            <span class="bg-primary text-white px-3 py-1 rounded-full text-sm">R$ ${product.price.toFixed(2)}</span>
+                        </div>
+                        <p class="text-gray-600 mb-4">${product.description}</p>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-2">
+                                <button class="quantity-btn decrease w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200" data-id="${product.id}">-</button>
+                                <span id="quantity-${product.id}" class="font-bold w-8 text-center">0</span>
+                                <button class="quantity-btn increase w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200" data-id="${product.id}">+</button>
+                            </div>
+                            <span class="text-sm text-gray-500">Unidade</span>
+                        </div>
+                    </div>
+                </div>`
+            ).join("");
+        }
+
+        function renderOrderItems(items) {
+            return items.map(product => 
+                `<div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                    <div>
+                        <h4 class="font-semibold">${product.name}</h4>
+                        <p class="text-sm text-gray-500">R$ ${product.price.toFixed(2)} cada</p>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <div class="flex items-center space-x-2">
+                            <button class="order-quantity-btn decrease w-8 h-8 rounded-full bg-white border hover:bg-gray-100" data-id="${product.id}">-</button>
+                            <span id="order-quantity-${product.id}" class="font-bold w-8 text-center">0</span>
+                            <button class="order-quantity-btn increase w-8 h-8 rounded-full bg-white border hover:bg-gray-100" data-id="${product.id}">+</button>
+                        </div>
+                        <span id="item-total-${product.id}" class="font-bold text-primary w-16 text-right">R$ 0,00</span>
+                    </div>
+                </div>`
+            ).join("");
+        }
+
+        function renderFooterLinks(items) {
+            return items.map(item => 
+                `<li><a href="${item.href}" class="text-amber-100 hover:text-white transition">${item.label}</a></li>`
+            ).join("");
+        }
+
+        function renderOrdersTable(orders) {
+            if (orders.length === 0) {
+                return `<tr><td colspan="6" class="p-6 text-center text-gray-400">Nenhum pedido ainda</td></tr>`;
+            }
+            
+            return orders.map(order => {
+                const statusColors = {
+                    "pendente": "bg-yellow-500",
+                    "confirmado": "bg-green-500",
+                    "entregue": "bg-blue-500",
+                    "cancelado": "bg-red-500"
+                };
+                
+                return `<tr class="border-b border-gray-700">
+                    <td class="p-3">
+                        <div class="font-medium">${order.customer}</div>
+                        <div class="text-sm text-gray-400">${order.phone}</div>
+                    </td>
+                    <td class="p-3">${order.items}</td>
+                    <td class="p-3 font-bold">R$ ${order.total.toFixed(2)}</td>
+                    <td class="p-3">${order.delivery}</td>
+                    <td class="p-3">
+                        <span class="px-3 py-1 rounded-full text-xs font-medium ${statusColors[order.status] || 'bg-gray-500'}">
+                            ${order.status.charAt(0).toUpperCase() + order.status.slice(1)}
+                        </span>
+                    </td>
+                    <td class="p-3">
+                        <button class="bg-gray-700 hover:bg-gray-600 px-3 py-1 rounded text-sm mr-2" onclick="updateOrderStatus(${order.id}, 'confirmado')">
+                            Confirmar
+                        </button>
+                        <button class="bg-red-700 hover:bg-red-600 px-3 py-1 rounded text-sm" onclick="updateOrderStatus(${order.id}, 'cancelado')">
+                            Cancelar
+                        </button>
+                    </td>
+                </tr>`;
+            }).join("");
+        }
+
+        // ==================== STATE MANAGEMENT ====================
+        let orderQuantities = {};
+        let currentOrders = [...sampleOrders];
+        
+        // Initialize quantities
+        products.forEach(product => {
+            orderQuantities[product.id] = 0;
+        });
+
+        // ==================== UTILITY FUNCTIONS ====================
+        function calculateTotal() {
+            let total = 0;
+            products.forEach(product => {
+                total += product.price * orderQuantities[product.id];
+            });
+            return total;
+        }
+
+        function updateDisplay() {
+            const total = calculateTotal();
+            
+            // Update main total
+            document.getElementById('order-total').textContent = `R$ ${total.toFixed(2)}`;
+            
+            // Update PIX amounts
+            document.getElementById('pix-amount').textContent = `R$ ${total.toFixed(2)}`;
+            document.getElementById('pix-exact').textContent = `R$ ${total.toFixed(2)}`;
+            
+            // Update individual item totals
+            products.forEach(product => {
+                const itemTotal = product.price * orderQuantities[product.id];
+                const elem = document.getElementById(`item-total-${product.id}`);
+                if (elem) elem.textContent = `R$ ${itemTotal.toFixed(2)}`;
+            });
+            
+            // Update admin stats
+            updateAdminStats();
+        }
+
+        function updateAdminStats() {
+            const today = new Date().toLocaleDateString('pt-BR');
+            const todayOrders = currentOrders.filter(order => order.delivery.includes('Hoje'));
+            
+            document.getElementById('orders-today').textContent = todayOrders.length;
+            
+            const totalSales = currentOrders.reduce((sum, order) => sum + order.total, 0);
+            document.getElementById('total-sales').textContent = `R$ ${totalSales.toFixed(2)}`;
+            
+            const nextDeliveries = currentOrders.filter(order => order.status === 'confirmado' || order.status === 'pendente').length;
+            document.getElementById('next-deliveries').textContent = nextDeliveries;
+        }
+
+        // ==================== EVENT HANDLERS ====================
+        function handleQuantityChange(productId, change) {
+            const newQuantity = Math.max(0, orderQuantities[productId] + change);
+            orderQuantities[productId] = newQuantity;
+            
+            // Update both displays
+            const mainElem = document.getElementById(`quantity-${productId}`);
+            const orderElem = document.getElementById(`order-quantity-${productId}`);
+            
+            if (mainElem) mainElem.textContent = newQuantity;
+            if (orderElem) orderElem.textContent = newQuantity;
+            
+            updateDisplay();
+        }
+
+        function handlePaymentChange() {
+            const pixRadio = document.querySelector('input[name="payment"][value="pix"]');
+            const pixDetails = document.getElementById('pix-details');
+            
+            if (pixRadio.checked) {
+                pixDetails.classList.remove('hidden');
+            } else {
+                pixDetails.classList.add('hidden');
+            }
+        }
+
+        function submitOrder() {
+            // Validate form
+            const name = document.getElementById('customer-name').value.trim();
+            const phone = document.getElementById('customer-phone').value.trim();
+            const houseNumber = document.getElementById('house-number').value.trim();
+            const deliveryTime = document.getElementById('delivery-time').value;
+            const paymentMethod = document.querySelector('input[name="payment"]:checked').value;
+            
+            if (!name || !phone || !houseNumber || !deliveryTime) {
+                alert('Por favor, preencha todas as informações obrigatórias.');
+                return;
+            }
+            
+            const total = calculateTotal();
+            if (total === 0) {
+                alert('Por favor, selecione pelo menos um salgado.');
+                return;
+            }
+            
+            // Create order summary
+            const orderItems = products
+                .filter(p => orderQuantities[p.id] > 0)
+                .map(p => `${orderQuantities[p.id]}x ${p.name}`)
+                .join(', ');
+            
+            // Add to admin panel
+            const newOrder = {
+                id: Date.now(),
+                customer: name,
+                phone: phone,
+                items: orderItems,
+                total: total,
+                delivery: new Date(deliveryTime).toLocaleString('pt-BR'),
+                status: 'pendente',
+                payment: paymentMethod
+            };
+            
+            currentOrders.push(newOrder);
+            document.getElementById('orders-table-body').innerHTML = renderOrdersTable(currentOrders);
+            updateAdminStats();
+            
+            // Prepare WhatsApp message
+            const message = `*NOVO PEDIDO - Salgados de Mandioca*%0A%0A` +
+                           `*Cliente:* ${name}%0A` +
+                           `*Telefone:* ${phone}%0A` +
+                           `*Casa:* ${houseNumber}%0A` +
+                           `*Entrega:* ${new Date(deliveryTime).toLocaleString('pt-BR')}%0A` +
+                           `*Itens:* ${orderItems}%0A` +
+                           `*Total:* R$ ${total.toFixed(2)}%0A` +
+                           `*Pagamento:* ${paymentMethod === 'pix' ? 'PIX (08216807147)' : 'Dinheiro na entrega'}%0A%0A` +
+                           `*Instruções PIX:*${paymentMethod === 'pix' ? ' Enviar valor exato para 08216807147' : ''}`;
+            
+            // Show success modal
+            document.getElementById('success-modal').classList.remove('hidden');
+            
+            // Reset form
+            products.forEach(p => orderQuantities[p.id] = 0);
+            updateDisplay();
+            document.getElementById('order-section').classList.add('hidden');
+            
+            // Update quantities display
+            products.forEach(p => {
+                document.getElementById(`quantity-${p.id}`).textContent = '0';
+                document.getElementById(`order-quantity-${p.id}`).textContent = '0';
+            });
+            
+            // In a real app, you would send this to your backend
+            console.log('Order submitted:', newOrder);
+            console.log('WhatsApp message:', decodeURIComponent(message));
+        }
+
+        // ==================== GLOBAL FUNCTIONS ====================
+        window.updateOrderStatus = function(orderId, status) {
+            const order = currentOrders.find(o => o.id === orderId);
+            if (order) {
+                order.status = status;
+                document.getElementById('orders-table-body').innerHTML = renderOrdersTable(currentOrders);
+                updateAdminStats();
+            }
+        };
+
+        // ==================== INITIALIZATION ====================
+        document.addEventListener('DOMContentLoaded', function() {
+            // Render all content
+            document.getElementById('nav-list').innerHTML = renderNavItems(navigationItems);
+            document.getElementById('products-grid').innerHTML = renderProducts(products);
+            document.getElementById('order-items-container').innerHTML = renderOrderItems(products);
+            document.getElementById('footer-links').innerHTML = renderFooterLinks(footerLinks);
+            document.getElementById('orders-table-body').innerHTML = renderOrdersTable(currentOrders);
+            
+            // Set default delivery time (2 hours from now)
+            const now = new Date();
+            now.setHours(now.getHours() + 2);
+            document.getElementById('delivery-time').value = now.toISOString().slice(0, 16);
+            
+            // Update admin stats
+            updateAdminStats();
+            
+            // ==================== EVENT DELEGATION ====================
+            // Product quantity buttons
+            document.addEventListener('click', function(e) {
+                if (e.target.classList.contains('quantity-btn') || e.target.classList.contains('order-quantity-btn')) {
+                    const isIncrease = e.target.classList.contains('increase');
+                    const productId = parseInt(e.target.dataset.id);
+                    handleQuantityChange(productId, isIncrease ? 1 : -1);
+                }
+            });
+            
+            // Payment method change
+            document.querySelectorAll('input[name="payment"]').forEach(radio => {
+                radio.addEventListener('change', handlePaymentChange);
+            });
+            
+            // Order now button
+            document.getElementById('order-now-btn').addEventListener('click', function() {
+                document.getElementById('order-section').classList.remove('hidden');
+                document.getElementById('order-section').scrollIntoView({ behavior: 'smooth' });
+            });
+            
+            // Submit order button
+            document.getElementById('submit-order-btn').addEventListener('click', submitOrder);
+            
+            // Close modal
+            document.getElementById('close-modal').addEventListener('click', function() {
+                document.getElementById('success-modal').classList.add('hidden');
+            });
+            
+            // Admin panel toggle (hidden by default, accessible via console or secret)
+            document.getElementById('toggle-admin').addEventListener('click', function() {
+                const panel = document.getElementById('admin-panel');
+                panel.classList.toggle('hidden');
+                this.innerHTML = panel.classList.contains('hidden') 
+                    ? '<i class="fas fa-eye mr-2"></i>Mostrar' 
+                    : '<i class="fas fa-eye-slash mr-2"></i>Ocultar';
+            });
+            
+            // Secret admin access (triple click on logo)
+            let clickCount = 0;
+            document.querySelector('h1').addEventListener('click', function() {
+                clickCount++;
+                if (clickCount >= 3) {
+                    document.getElementById('admin-panel').classList.remove('hidden');
+                    document.getElementById('toggle-admin').innerHTML = '<i class="fas fa-eye-slash mr-2"></i>Ocultar';
+                    clickCount = 0;
+                }
+                setTimeout(() => clickCount = 0, 1000);
+            });
+            
+            // Navigation smooth scroll
+            document.addEventListener('click', function(e) {
+                const link = e.target.closest('a[href^="#"]');
+                if (link && link.getAttribute('href') !== '#') {
+                    e.preventDefault();
+                    const targetId = link.getAttribute('href').substring(1);
+                    const targetElement = document.getElementById(targetId);
+                    if (targetElement) {
+                        targetElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                }
+            });
+            
+            // Initialize display
+            updateDisplay();
+        });
+    </script>
+</body>
+</html>
